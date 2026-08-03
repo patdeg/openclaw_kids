@@ -8,6 +8,8 @@ Type=oneshot
 RemainAfterExit=yes
 User=DEPLOY_USER
 WorkingDirectory=/opt/openclaw
+# See openclaw.service for why this is needed (ProtectHome=yes + docker CLI).
+Environment=DOCKER_CONFIG=/opt/openclaw/.docker-config
 ExecStart=/usr/bin/docker compose up -d openclaw-web
 ExecStop=/usr/bin/docker compose stop openclaw-web
 TimeoutStartSec=300
