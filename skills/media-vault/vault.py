@@ -1284,7 +1284,11 @@ def generate_vault_content(topic, rows, db):
     """Generate VAULT.md content using LLM."""
     import requests
 
-    groq_api_key = os.environ.get('GROQ_API_KEY', '')
+    # Was a direct Groq call. Groq retired every Llama chat model, and Groq is
+    # egress outside the fleet's "no data beyond Anthropic" boundary — this
+    # routes through Demeterics instead. OpenClaw was dismantled 2026-08-20, so
+    # this path is dormant; migrated for correctness, not because it runs.
+    api_key = os.environ.get('DEMETERICS_API_KEY', '')
 
     if topic:
         # Topic-level VAULT.md
@@ -1357,18 +1361,18 @@ Guidelines:
 Generate the VAULT.md content:"""
 
     # Call Groq LLM
-    if not groq_api_key:
-        return f"# {topic or 'Media Vault'}\n\n[VAULT.md generation requires GROQ_API_KEY]\n"
+    if not api_key:
+        return f"# {topic or 'Media Vault'}\n\n[VAULT.md generation requires DEMETERICS_API_KEY]\n"
 
     try:
         response = requests.post(
-            'https://api.groq.com/openai/v1/chat/completions',
+            'https://api.demeterics.com/chat/v1/chat/completions',
             headers={
-                'Authorization': f'Bearer {groq_api_key}',
+                'Authorization': f'Bearer {api_key}',
                 'Content-Type': 'application/json'
             },
             json={
-                'model': 'llama-3.3-70b-versatile',
+                'model': 'anthropic/claude-haiku-4-5',
                 'messages': [{'role': 'user', 'content': prompt}],
                 'max_tokens': 4000,
                 'temperature': 0.7
